@@ -1,0 +1,14 @@
+{
+  "address": "27 Range Road 33",
+  "city": "Calgary",
+  "neighbourhood": "Rocky View",
+  "latitude": 51.225,
+  "longitude": -114.305,
+  "property_type": "detached",
+  "beds": 5,
+  "baths": 3.5,
+  "sqft": 2450,
+  "year_built": 2019,
+  "garage_spaces": 3,
+  "basement_finished": true
+}

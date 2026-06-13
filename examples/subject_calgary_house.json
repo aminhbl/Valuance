@@ -1,0 +1,14 @@
+{
+  "address": "128 Aspen Dr SW",
+  "city": "Calgary",
+  "neighbourhood": "Killarney",
+  "latitude": 51.031,
+  "longitude": -114.125,
+  "property_type": "detached",
+  "beds": 4,
+  "baths": 2.5,
+  "sqft": 1850,
+  "year_built": 2012,
+  "garage_spaces": 2,
+  "basement_finished": true
+}

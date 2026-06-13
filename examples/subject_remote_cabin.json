@@ -1,0 +1,14 @@
+{
+  "address": "412 Township Road 302",
+  "city": "Calgary",
+  "neighbourhood": "Water Valley",
+  "latitude": 51.45,
+  "longitude": -114.65,
+  "property_type": "detached",
+  "beds": 3,
+  "baths": 2.0,
+  "sqft": 1650,
+  "year_built": 1998,
+  "garage_spaces": 1,
+  "basement_finished": false
+}

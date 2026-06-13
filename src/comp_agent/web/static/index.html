@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Valuance — Comp Analysis</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="/static/styles.css?v=6" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">VALUANCE <span>Comp Analysis</span></div>
+    <div class="status-pill" id="llm-status"><span class="dot"></span>checking…</div>
+  </header>
+
+  <main class="layout">
+    <!-- ───────────── Subject form ───────────── -->
+    <aside class="panel form-panel">
+      <h2>Subject Property</h2>
+      <details class="examples-dropdown" id="examples-dd">
+        <summary>
+          <span id="examples-label">Quick-load an example…</span>
+          <span class="chev">▾</span>
+        </summary>
+        <div class="examples" id="examples"></div>
+      </details>
+      <div class="divider"><span>or enter details</span></div>
+      <form id="subject-form">
+        <label>Address <input name="address" required placeholder="128 Aspen Dr SW" /></label>
+        <div class="row">
+          <label>City
+            <select name="city"><option>Calgary</option><option>Edmonton</option></select>
+          </label>
+          <label>Neighbourhood <input name="neighbourhood" required /></label>
+        </div>
+        <div class="row">
+          <label>Latitude <input name="latitude" type="number" step="any" required /></label>
+          <label>Longitude <input name="longitude" type="number" step="any" required /></label>
+        </div>
+        <div class="row">
+          <label>Type
+            <select name="property_type">
+              <option value="detached">Detached</option>
+              <option value="semi_detached">Semi-detached</option>
+              <option value="townhouse">Townhouse</option>
+              <option value="apartment">Apartment</option>
+            </select>
+          </label>
+          <label>Year built <input name="year_built" type="number" required /></label>
+        </div>
+        <div class="row three">
+          <label>Beds <input name="beds" type="number" min="0" required /></label>
+          <label>Baths <input name="baths" type="number" step="0.5" min="0.5" required /></label>
+          <label>Sqft <input name="sqft" type="number" min="1" required /></label>
+        </div>
+        <div class="row">
+          <label>Garage spaces <input name="garage_spaces" type="number" min="0" value="0" /></label>
+          <label class="check"><input name="basement_finished" type="checkbox" /> Finished basement</label>
+        </div>
+        <label class="check"><input id="use-llm" type="checkbox" checked /> AI analyst narrative</label>
+        <button type="submit" id="run-btn">Run Valuation</button>
+      </form>
+    </aside>
+
+    <!-- ───────────── Results ───────────── -->
+    <section class="results" id="results" hidden>
+      <div class="results-head">
+        <div>
+          <h2 id="result-title"></h2>
+          <span id="result-sub" class="result-sub"></span>
+        </div>
+        <a id="pdf-link" class="btn btn-primary" href="#" target="_blank">
+          ⬇&nbsp; Download PDF report
+        </a>
+      </div>
+
+      <div class="banner" id="escalation" hidden>
+        <div class="banner-icon" id="escalation-icon">⚠</div>
+        <div>
+          <div class="banner-title" id="escalation-title"></div>
+          <div class="banner-text" id="escalation-text"></div>
+        </div>
+      </div>
+
+      <div class="summary-cards">
+        <div class="card stat"><div class="label">Estimated value</div><div class="value" id="estimate">—</div></div>
+        <div class="card stat"><div class="label">Range</div><div class="value small" id="range">—</div></div>
+        <div class="card stat"><div class="label">Confidence</div><div class="value" id="confidence">—</div></div>
+        <div class="card stat"><div class="label">Comps · tier</div><div class="value small" id="meta">—</div></div>
+      </div>
+
+      <div class="card" id="flags-card" hidden>
+        <h3>Flags</h3><ul id="flags"></ul>
+      </div>
+
+      <div class="card map-card">
+        <h3>Comparables Map</h3>
+        <div id="map"></div>
+      </div>
+
+      <div class="card" id="narrative-card" hidden>
+        <h3>Analyst Narrative</h3>
+        <div id="narrative" class="narrative"></div>
+      </div>
+
+      <div class="card">
+        <h3>Comparable Sales</h3>
+        <table id="comps-table">
+          <thead><tr>
+            <th>ID</th><th>Address</th><th>Sold</th><th>Sale price</th>
+            <th>Adjusted</th><th>Gross adj.</th><th>Similarity</th><th>Dist (km)</th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="results placeholder" id="placeholder">
+      <div class="placeholder-inner">
+        <svg class="placeholder-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 10.5 12 3l9 7.5"/>
+          <path d="M5 9.5V21h14V9.5"/>
+          <path d="M9 21v-6h6v6"/>
+        </svg>
+        <h2>Start a valuation</h2>
+        <p class="placeholder-sub">
+          Enter a subject property on the left and run a valuation.
+        </p>
+        <div class="placeholder-steps">
+          <div class="ph-step">
+            <span class="ph-num">1</span>
+            <b>Describe the subject</b>
+            <span>Address, attributes, and location — or one click on an example property.</span>
+          </div>
+          <div class="ph-step">
+            <span class="ph-num">2</span>
+            <b>Engine builds the comp set</b>
+            <span>Recent comparable sales are selected, scored, and adjusted feature-by-feature.</span>
+          </div>
+          <div class="ph-step">
+            <span class="ph-num">3</span>
+            <b>Review &amp; export</b>
+            <span>Value range, confidence, map, and AI analyst narrative — downloadable as a PDF report.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="overlay" id="overlay" hidden>
+    <div class="overlay-card">
+      <div class="overlay-brand">VALUANCE <span>Comp Analysis</span></div>
+      <div class="spinner"></div>
+      <h3 class="overlay-title" id="overlay-title">Running valuation</h3>
+      <p class="overlay-text" id="overlay-text"></p>
+      <p class="overlay-elapsed" id="overlay-elapsed"></p>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked@12/marked.min.js"></script>
+  <script src="/static/app.js?v=5"></script>
+</body>
+</html>

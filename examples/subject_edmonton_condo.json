@@ -1,0 +1,14 @@
+{
+  "address": "1104 - 9939 Jasper Ave",
+  "city": "Edmonton",
+  "neighbourhood": "Oliver",
+  "latitude": 53.541,
+  "longitude": -113.519,
+  "property_type": "apartment",
+  "beds": 2,
+  "baths": 2.0,
+  "sqft": 880,
+  "year_built": 2008,
+  "garage_spaces": 1,
+  "basement_finished": false
+}

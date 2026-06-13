@@ -1,0 +1,11 @@
+openai>=1.60          # LLM agent (function calling) + embeddings
+pydantic>=2.7         # schemas shared across every layer
+fastapi>=0.115        # underwriter web API
+uvicorn>=0.30         # ASGI server for `serve`
+reportlab>=4.2        # appraisal-style PDF report
+matplotlib>=3.8       # trend / reconciliation / waterfall charts
+pypdf>=4.0            # PDF text extraction for the RAG corpus
+pytest>=8
+httpx>=0.27           # FastAPI TestClient
+
+psycopg[binary]>=3.1
